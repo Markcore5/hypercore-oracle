@@ -1,5 +1,5 @@
 // Makes the feed's signing key, once, and puts it in the hosted project's environment.
-//   node oracle/scripts/set-signer-key.mjs            (run from anywhere; the hosted project folder is online/markcore)
+//   node oracle/scripts/set-signer-key.mjs            (run from anywhere; the hosted project folder is online/oracle)
 //
 // The key is made in this process and never printed. A copy is kept in oracle/data/signer-key.json: that file must
 // never be published or shared. The public address goes to oracle/data/signer.json, which the contract's deployment
@@ -33,7 +33,7 @@ if (existsSync(keyFile)) {
   writeFileSync(pubFile, JSON.stringify({ address: wallet.address }, null, 2) + "\n");
 }
 if (!existsSync(join(project, ".vercel"))) {
-  console.error("The folder online/markcore is not linked to a hosted project yet. Link it, then run this again with --again.");
+  console.error("The folder online/oracle is not linked to a hosted project yet. Link it, then run this again with --again.");
   process.exit(1);
 }
 const r = spawnSync("npx", ["vercel", "env", "add", "ORACLE_SIGNER_KEY", target, "--force"], { cwd: project, input: wallet.privateKey, encoding: "utf8", shell: true });
