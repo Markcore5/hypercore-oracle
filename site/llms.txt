@@ -30,6 +30,7 @@
 - Site: %%SITE%%/
 - Docs: %%SITE%%/docs/
 - Source and tests: %%SITE%%/source/
+- Repository: https://github.com/Markcore5/hypercore-oracle
 - OpenAPI: %%API%%/v1/openapi.json
 
 Oracle is an independent project, not affiliated with Hyperliquid, Kinetiq or Montra. Do not secure funds with it yet.
