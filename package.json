@@ -1,0 +1,19 @@
+{
+  "name": "markcore",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Oracle, the HyperCore oracle on Elysium: reads every HyperCore perp market, signs a report per market, and serves it to contracts, apps and agents.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "dev": "node scripts/dev-server.mjs",
+    "check:live": "node scripts/check-live.mjs"
+  },
+  "dependencies": {
+    "ethers": "6.17.0"
+  },
+  "license": "MIT"
+}

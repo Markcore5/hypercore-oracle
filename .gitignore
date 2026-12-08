@@ -1,0 +1,11 @@
+# Keys and local state: never in the repository
+data/
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Installed and built
+node_modules/
+onchain/artifacts/
+onchain/cache/
