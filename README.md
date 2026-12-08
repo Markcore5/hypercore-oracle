@@ -2,9 +2,9 @@
 
 The HyperCore oracle on Elysium.
 
-- Site: https://markcore.vercel.app
-- API: https://markcore.vercel.app/api/v1/health
-- Docs: https://markcore.vercel.app/docs/
+- Site: https://www.markcore.live
+- API: https://www.markcore.live/api/v1/health
+- Docs: https://www.markcore.live/docs/
 - Contract on Elysium (chain 99901): [`0x2068535d1A0F8f6ba312fa2DD991c8D381619973`](https://elysium.kinetiq.xyz/address/0x2068535d1A0F8f6ba312fa2DD991c8D381619973), source verified on the explorer
 
 Oracle reads every perp market HyperCore lists (the main dex and the `xyz` dex: crypto, US equities, indices, commodities, currencies) and signs one report per market. A report carries the mark, oracle and mid prices, the two impact prices and the hourly funding rate, with the time of the read. It is signed as EIP-712 typed data for chain 99901, so a contract on Elysium can check it.

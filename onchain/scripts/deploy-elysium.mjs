@@ -17,7 +17,7 @@
 // signing key). This script never needs that key, only its address, which it takes from, in order:
 //   1. SIGNER_ADDRESS in the environment
 //   2. ../data/signer.json  ({ "address": "0x…" }), when that file exists
-//   3. GET <MARKCORE_API>/v1/health, field "signer"  (MARKCORE_API defaults to https://markcore.vercel.app/api)
+//   3. GET <MARKCORE_API>/v1/health, field "signer"  (MARKCORE_API defaults to https://www.markcore.live/api)
 // and it shows which one it used.
 //
 // Read from the environment:
@@ -129,7 +129,7 @@ async function findSigner() {
     if (!parsed?.address) stop('../data/signer.json has no "address". Nothing was sent.');
     return { value: parsed.address, from: "../data/signer.json" };
   }
-  const api = (process.env.MARKCORE_API ?? "https://markcore.vercel.app/api").replace(/\/+$/, "");
+  const api = (process.env.MARKCORE_API ?? "https://www.markcore.live/api").replace(/\/+$/, "");
   const url = api + "/v1/health";
   let body;
   try {
