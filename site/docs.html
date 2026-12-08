@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oracle · docs</title>
+<meta name="description" content="How Oracle works: the signed report, the API, the contract on Elysium, the MCP server, and what is not built.">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#090807;--fg:#ECE8E1;--ac:#FF7A2B;--ln:rgba(236,232,225,.13)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:820px;margin:0 auto;padding:40px 20px 96px}
+a{color:var(--ac)}
+a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;margin-bottom:44px}
+.top a{display:inline-flex;align-items:center;min-height:44px}
+h1{font-weight:300;font-size:34px;letter-spacing:-.03em;line-height:1.1;margin:0 0 12px}
+h2{font-weight:300;font-size:25px;letter-spacing:-.02em;margin:56px 0 12px;padding-top:28px;border-top:1px solid var(--ln)}
+h3{font-weight:500;font-size:16px;margin:28px 0 8px}
+p{margin:0 0 14px;opacity:.86}
+.lead{font-size:18px;opacity:.8}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px}
+code{background:rgba(244,235,221,.08);padding:1px 5px;border-radius:2px}
+pre{margin:0 0 18px;padding:16px;overflow:auto;box-shadow:inset 0 0 0 1px var(--ln);line-height:1.6}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font:400 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;opacity:.62}
+td:first-child{white-space:nowrap}
+.tw{overflow-x:auto}
+ul{margin:0 0 14px;padding-left:20px;opacity:.86}
+li{margin-bottom:6px}
+.box{padding:16px 18px;box-shadow:inset 0 0 0 1px var(--ln);margin:0 0 18px}
+.box b{font-weight:500;color:var(--ac)}
+nav.toc{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:20px 0 0}
+nav.toc a{display:inline-flex;align-items:center;min-height:36px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="../">← markcore</a><span><a href="../source/">Source and tests</a> · <a href="%%API%%/v1/openapi.json">OpenAPI</a> · <a href="%%API%%/v1/health">Status</a></span></div>
+
+<h1>Oracle docs</h1>
+<p class="lead">Oracle is the HyperCore price oracle on Elysium. It reads every perp market HyperCore lists and signs one report per market. A contract on Elysium checks the signature and uses the price.</p>
+<nav class="toc" aria-label="Contents"><a href="#state">State</a><a href="#report">The report</a><a href="#api">API</a><a href="#verify">Verify a report</a><a href="#contract">The contract</a><a href="#probe">Check without a deployment</a><a href="#agents">Agents</a><a href="#trust">What you trust</a></nav>
+
+<h2 id="state">State</h2>
+<div class="box">%%STATE%%</div>
+<p>The live answer is always <a href="%%API%%/v1/health"><code>GET /v1/health</code></a>. It opens with a one-sentence summary, then says what is not live.</p>
+
+<h2 id="report">The report</h2>
+<p>A report describes one HyperCore market at one moment. It has eight fields, signed together as EIP-712 typed data.</p>
+<div class="tw"><table>
+<tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+<tr><td><code>market</code></td><td>bytes32</td><td>keccak256 of the market's name as HyperCore writes it: <code>"HYPE"</code>, <code>"BTC"</code>, <code>"xyz:NVDA"</code></td></tr>
+<tr><td><code>mark</code></td><td>uint64</td><td>HyperCore's mark price, USD with 8 decimals. Never zero in a signed report.</td></tr>
+<tr><td><code>oracle</code></td><td>uint64</td><td>HyperCore's oracle price, same unit</td></tr>
+<tr><td><code>mid</code></td><td>uint64</td><td>The middle of the book, same unit. 0 when the book has no two sides.</td></tr>
+<tr><td><code>impactBid</code></td><td>uint64</td><td>What a standard-size sale would fetch. 0 when HyperCore gives none.</td></tr>
+<tr><td><code>impactAsk</code></td><td>uint64</td><td>What a standard-size purchase would cost. 0 when HyperCore gives none.</td></tr>
+<tr><td><code>funding</code></td><td>int64</td><td>The hourly funding rate, a signed fraction with 12 decimals. <code>12500000</code> is 0.00125 % per hour.</td></tr>
+<tr><td><code>ts</code></td><td>uint64</td><td>Unix seconds at which the server read HyperCore</td></tr>
+</table></div>
+<pre><code>domain  EIP712Domain(string name,string version,uint256 chainId)
+        name "Oracle" · version "1" · chainId 99901 (Elysium)
+type    Report(bytes32 market,uint64 mark,uint64 oracle,uint64 mid,uint64 impactBid,uint64 impactAsk,int64 funding,uint64 ts)
+sig     65 bytes: r, s, v · v is 27 or 28 · s in the lower half of the curve order</code></pre>
+<p>The domain names no verifying contract. A price is a public fact: any contract on chain 99901 may check a report. A report signed for Elysium does not verify on another chain.</p>
+<p>The figures come from Hyperliquid's public info API (<code>metaAndAssetCtxs</code>), one call per perp dex. A read is reused for 1.5 seconds at most. When HyperCore does not answer, nothing is signed, and an old report is never served in place of a new one.</p>
+
+<h2 id="api">API</h2>
+<p>Base address: <code>%%API%%</code>. No key, no account. Answers are JSON; errors carry <code>error</code> and <code>message</code>.</p>
+<div class="tw"><table>
+<tr><th>Route</th><th>What it answers</th></tr>
+%%ROUTES%%
+</table></div>
+<pre><code>curl "%%API%%/v1/report?market=HYPE"
+
+{
+  "coin": "HYPE",
+  "dex": "main",
+  "report": {
+    "market": "0xa8631acbe37917ccaaf28385e6997f2db9e3876151964f689ee4762ac40f71b8",
+    "mark": "7074400000", "oracle": "7071850000", "mid": "7079350000",
+    "impactBid": "7079300000", "impactAsk": "7079910000",
+    "funding": "12500000", "ts": 1796136584
+  },
+  "sig": "0x… 65 bytes",
+  "readable": { "mark": "70.744", "oracle": "70.7185", "fundingPerHour": "0.0000125", "readAt": "…" },
+  "signer": "0x…", "chainId": 99901, "digest": "0x…", "contract": null
+}</code></pre>
+<p>A market is found by its exact name, in any case, by its short name (<code>NVDA</code> finds <code>xyz:NVDA</code> when the main dex has no market of that name) or by its 0x id. Limit: 300 requests a minute per address.</p>
+
+<h2 id="verify">Verify a report</h2>
+<h3>In JavaScript</h3>
+<pre><code>import { verifyTypedData } from "ethers";
+
+const { report, sig, signer } = await fetch("%%API%%/v1/report?market=HYPE").then((r) =&gt; r.json());
+const domain = { name: "Oracle", version: "1", chainId: 99901 };
+const types = { Report: [
+  { name: "market", type: "bytes32" }, { name: "mark", type: "uint64" },
+  { name: "oracle", type: "uint64" }, { name: "mid", type: "uint64" },
+  { name: "impactBid", type: "uint64" }, { name: "impactAsk", type: "uint64" },
+  { name: "funding", type: "int64" }, { name: "ts", type: "uint64" },
+] };
+verifyTypedData(domain, types, report, sig) === signer; // true</code></pre>
+<p>Do not take <code>signer</code> from the same answer in production: pin the address once, from this page or from the contract.</p>
+<h3>In Solidity</h3>
+<pre><code>interface IOracle {
+  struct Report {
+    bytes32 market; uint64 mark; uint64 oracle; uint64 mid;
+    uint64 impactBid; uint64 impactAsk; int64 funding; uint64 ts;
+  }
+  function check(Report calldata r, bytes calldata sig, uint256 maxAge) external view returns (uint64 mark);
+}
+
+function liquidate(address who, IOracle.Report calldata r, bytes calldata sig) external {
+  require(r.market == keccak256("HYPE"), "wrong market");
+  uint64 mark = MARKCORE.check(r, sig, 30); // reverts if forged, or older than 30 s
+  // …
+}</code></pre>
+<p><code>check</code> accepts a report for any market: compare <code>r.market</code> with the one you expect. <code>GET /v1/calldata?market=HYPE&amp;fn=check&amp;maxAge=30</code> returns the encoded call.</p>
+
+<h2 id="contract">The contract</h2>
+<p><a href="../source/Oracle.sol"><code>Oracle.sol</code></a> has no owner, no pause and no upgrade, and holds no funds. Its signer is fixed at deployment.</p>
+<div class="tw"><table>
+<tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>verify(r, sig)</code></td><td>True when the signer signed this exact report for this chain. Never reverts.</td></tr>
+<tr><td><code>recover(r, sig)</code></td><td>The address that signed it, or zero for a malformed signature.</td></tr>
+<tr><td><code>check(r, sig, maxAge)</code></td><td>Returns the mark. Reverts with <code>BadSignature</code>, <code>NoPrice</code>, <code>FromTheFuture</code> (more than 60 s ahead of the block) or <code>Stale</code>.</td></tr>
+<tr><td><code>post(r, sig)</code></td><td>Stores a signed report as the newest for its market. Anyone may call it. Returns false when a newer one is stored.</td></tr>
+<tr><td><code>postMany(rs, sigs)</code></td><td>The same for several reports.</td></tr>
+<tr><td><code>latest(market)</code></td><td>The newest stored report, zeros when none.</td></tr>
+<tr><td><code>latestMark(market, maxAge)</code></td><td>The stored mark, if recent enough. Reverts with <code>NoReport</code> or <code>Stale</code>.</td></tr>
+<tr><td><code>digest(r)</code>, <code>domainSeparator()</code>, <code>marketId(coin)</code>, <code>signer()</code>, <code>posted()</code></td><td>What is signed, and the contract's state.</td></tr>
+</table></div>
+<p>Gas, measured in the tests: <code>check</code> through a consumer costs about 42,000 for the whole transaction; <code>post</code> costs about 51,000 for a known market and 102,000 for a new one. The 85 tests are in <a href="../source/Oracle.test.js"><code>Oracle.test.js</code></a>, and they sign with the server's own module, so the two cannot drift.</p>
+
+<h2 id="probe">Check without a deployment</h2>
+<p>Elysium's EVM can run the contract's verification before the contract is deployed. <a href="../source/OracleProbe.sol"><code>OracleProbe.sol</code></a> is never deployed: its creation code, followed by a signer, a report and a signature, is sent as the data of an <code>eth_call</code> that has no destination. The node runs it and returns the verdict. Nothing is written and nothing is paid.</p>
+<pre><code>GET %%API%%/v1/probe     the bytecode, its argument types and its return types
+GET %%API%%/v1/onchain   the API does the call for a fresh report and returns Elysium's answer</code></pre>
+<p>The site does this from your browser, straight to Elysium's public RPC. Once the contract is deployed, the same button calls <code>verify()</code> on it instead.</p>
+
+<h2 id="agents">Agents</h2>
+<p>The same reads are tools on an MCP server, over plain HTTP POST, with no account.</p>
+<pre><code>claude mcp add --transport http hypercore-oracle %%API%%/mcp</code></pre>
+<div class="tw"><table>
+<tr><th>Tool</th><th>What it does</th></tr>
+%%TOOLS%%
+</table></div>
+
+<h2 id="trust">What you trust</h2>
+<ul>
+<li><b>One signer.</b> One key signs every report, and this service holds it. A valid signature proves who signed, not that HyperCore showed that price. Whoever holds the key can sign any number.</li>
+<li><b>No replacement.</b> The contract's signer cannot be changed. If the key leaks or is lost, the contract is dead and a new one must be deployed.</li>
+<li><b>One source.</b> The server reads Hyperliquid's public API. It does not run a HyperCore node and does not check the answer against a second source.</li>
+<li><b>No audit.</b> The contract has tests and no audit.</li>
+<li><b>Not built:</b> a quorum of independent signers, spot markets, the HIP-3 dexes other than xyz, a keeper that posts reports on a timer.</li>
+</ul>
+<p>Do not secure funds with Oracle yet. Oracle is an independent project, not affiliated with Hyperliquid, Kinetiq or Montra.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# Oracle
+
+> Oracle is the HyperCore price oracle on Elysium. It reads every perp market HyperCore (the Hyperliquid order book) lists on its main dex and on the xyz dex, and signs one report per market: mark, oracle and mid prices, the two impact prices and the hourly funding rate. Reports are EIP-712 typed data signed for chain 99901 (Elysium), so a contract there can check them.
+
+## What is live
+
+- The feed: `GET %%API%%/v1/report?market=HYPE` returns a report read from HyperCore at most 1.5 s earlier, with a 65-byte signature. `GET %%API%%/v1/reports?markets=HYPE,BTC,xyz:NVDA` returns up to 60.
+- Verification: `POST %%API%%/v1/verify` with `{ report, sig }` says who signed it. `GET %%API%%/v1/onchain?market=HYPE` has Elysium's EVM check a fresh report through a read-only eth_call.
+%%CONTRACT%%
+- The MCP server: `%%API%%/mcp` (HTTP POST, no account). Tools: feed_status, list_markets, get_report, get_reports, verify_report, check_on_elysium, build_calldata, contract_status.
+- Status, always current: `GET %%API%%/v1/health`. It says in one sentence what is live and lists what is not.
+
+## What is not live
+
+%%NOTLIVE%%
+- A quorum of signers: one key signs every report, held by this service.
+- Spot markets and the HIP-3 dexes other than xyz.
+- An audit of the contract.
+
+## Facts for an integrator
+
+- Domain: `EIP712Domain(string name,string version,uint256 chainId)`, name "Oracle", version "1", chainId 99901. No verifying contract.
+- Type: `Report(bytes32 market,uint64 mark,uint64 oracle,uint64 mid,uint64 impactBid,uint64 impactAsk,int64 funding,uint64 ts)`.
+- `market` is keccak256 of the HyperCore name ("HYPE", "xyz:NVDA"). Prices are USD with 8 decimals. `funding` is a signed fraction per hour with 12 decimals. `ts` is unix seconds.
+- A contract calls `check(report, sig, maxAge)` on Oracle and gets the mark, or a revert.
+- When HyperCore does not answer, nothing is signed: the API returns 502, never an old price.
+
+## Links
+
+- Site: %%SITE%%/
+- Docs: %%SITE%%/docs/
+- Source and tests: %%SITE%%/source/
+- OpenAPI: %%API%%/v1/openapi.json
+
+Oracle is an independent project, not affiliated with Hyperliquid, Kinetiq or Montra. Do not secure funds with it yet.

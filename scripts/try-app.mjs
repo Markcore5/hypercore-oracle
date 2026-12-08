@@ -1,0 +1,31 @@
+// Calls the app in process against the real HyperCore and the real Elysium RPC, with a throwaway key.   node scripts/try-app.mjs
+import { Wallet } from "ethers";
+import { appFromEnv } from "../lib/config.mjs";
+const app = appFromEnv({ MARKCORE_SIGNER_KEY: Wallet.createRandom().privateKey });
+const get = async (path, query = {}) => {
+  const t = Date.now();
+  const r = await app.handle({ method: "GET", path, query, ip: "1.1.1.1" });
+  return { status: r.status, ms: Date.now() - t, body: JSON.parse(r.body || "null") };
+};
+const h = await get("/v1/health");
+console.log("health", h.status, h.ms + "ms", h.body.summary, h.body.feed.markets);
+const r = await get("/v1/report", { market: "HYPE" });
+console.log("report", r.status, r.ms + "ms", JSON.stringify(r.body).slice(0, 700));
+const rs = await get("/v1/reports");
+console.log("reports", rs.status, rs.ms + "ms", rs.body.count, rs.body.missing, rs.body.reports.map((e) => e.coin + " " + e.readable.mark).join(" · "));
+const all = await get("/v1/markets");
+const names = all.body.markets.slice(0, 60).map((m) => m.coin).join(",");
+const big = await get("/v1/reports", { markets: names });
+console.log("60 reports", big.status, big.ms + "ms", big.body.count, big.body.missing);
+const v = await app.handle({ method: "POST", path: "/v1/verify", body: JSON.stringify({ report: r.body.report, sig: r.body.sig }) });
+console.log("verify", v.status, v.body);
+const bad = await app.handle({ method: "POST", path: "/v1/verify", body: JSON.stringify({ report: { ...r.body.report, mark: String(BigInt(r.body.report.mark) + 1n) }, sig: r.body.sig }) });
+console.log("tampered", JSON.parse(bad.body).valid, JSON.parse(bad.body).recovered);
+const oc = await get("/v1/onchain", { market: "xyz:NVDA" });
+console.log("onchain", oc.status, oc.ms + "ms", JSON.stringify({ ...oc.body, report: undefined, readable: undefined }));
+const cd = await get("/v1/calldata", { market: "BTC", fn: "check" });
+console.log("calldata", cd.status, cd.body.signature, cd.body.data.length);
+console.log("contract", (await get("/v1/contract")).body);
+const m = await app.handle({ method: "POST", path: "/mcp", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_report", arguments: { market: "nvda" } } }) });
+console.log("mcp", m.status, m.body.slice(0, 300));
+console.log("404", (await get("/v1/report", { market: "NOPE" })).body, (await get("/v1/nope")).status);
