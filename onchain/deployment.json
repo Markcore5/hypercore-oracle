@@ -1,0 +1,19 @@
+{
+  "chainId": 99901,
+  "address": "0x2068535d1A0F8f6ba312fa2DD991c8D381619973",
+  "txHash": "0x639d17e9a91c4893058a7a2653a7808157dbfc5264ca41db7151daf0073a0a07",
+  "inboxTxHash": "0xb03944c243550d6393a3e7d617fbe6cccb896c29bd9640fd070311f1c05b3b37",
+  "block": 20396775,
+  "deployer": "0x866D40FF92e1Fc28856415bBc7B6FFCd1b0be455",
+  "signer": "0x82fF3bFB00017660559c83E3cf2A59A953ed4d8b",
+  "signerSource": "../data/signer.json",
+  "compiler": {
+    "version": "0.8.26+commit.8a97fa7a",
+    "optimizer": {
+      "enabled": true,
+      "runs": 500
+    },
+    "evmVersion": "paris"
+  },
+  "sourceVerified": true
+}

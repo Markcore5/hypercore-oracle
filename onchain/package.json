@@ -1,0 +1,26 @@
+{
+  "name": "markcore-onchain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Oracle: the contract that checks signed HyperCore price reports on Elysium.",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:dry": "hardhat compile --quiet && node scripts/deploy-elysium.mjs --dry",
+    "probe": "hardhat compile --quiet && node scripts/probe-elysium.mjs"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "2.1.2",
+    "@nomicfoundation/hardhat-ethers": "3.1.4",
+    "@nomicfoundation/hardhat-network-helpers": "1.1.2",
+    "chai": "4.5.0",
+    "hardhat": "2.30.0"
+  },
+  "dependencies": {
+    "ethers": "6.17.0"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
