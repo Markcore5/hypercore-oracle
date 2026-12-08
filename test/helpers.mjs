@@ -65,7 +65,7 @@ export function world(o = {}) {
     creation: o.creation ?? null,
     probe: o.probe ?? null,
     rpcFetch: fakeRpc(o.rpc ?? (() => "0x"), rpcLog),
-    site: "https://markcore.test",
+    site: "https://oracle.test",
     now,
     perMinute: o.perMinute,
   });

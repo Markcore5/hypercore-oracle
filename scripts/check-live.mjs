@@ -1,10 +1,10 @@
 // Checks the live site and API from the outside, the way a visitor would.
-//   node scripts/check-live.mjs [https://www.markcore.live]
+//   node scripts/check-live.mjs [https://www.oracle-ely.com]
 // Every check is a real request. It sends nothing to any chain and needs no key.
 import { verifyTypedData } from "ethers";
 import { TYPES, digest, domain, marketId } from "../lib/report.mjs";
 
-const site = (process.argv[2] ?? process.env.MARKCORE_URL ?? "https://www.markcore.live").replace(/\/$/, "");
+const site = (process.argv[2] ?? process.env.ORACLE_URL ?? "https://www.oracle-ely.com").replace(/\/$/, "");
 const api = site + "/api";
 let failed = 0;
 let n = 0;

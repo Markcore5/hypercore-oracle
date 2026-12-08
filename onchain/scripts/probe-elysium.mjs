@@ -26,7 +26,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { AbiCoder, Interface, Signature, Wallet, concat, dataLength, dataSlice, getAddress, toBeHex } from "ethers";
 import { ELYSIUM } from "../../lib/chain.mjs";
 import { asTuple, buildReport, digest, signReport } from "../../lib/report.mjs";
-import { decodeProbe, markcoreRuntime } from "./runtime.mjs";
+import { decodeProbe, oracleRuntime } from "./runtime.mjs";
 
 const RPC = process.env.ELYSIUM_RPC ?? ELYSIUM.rpc;
 const CHAIN_ID = ELYSIUM.chainId;
@@ -46,8 +46,8 @@ const artifact = (path) => {
   return JSON.parse(readFileSync(url, "utf8"));
 };
 const probeArtifact = artifact("OracleProbe.sol/OracleProbe.json");
-const markcoreArtifact = artifact("Oracle.sol/Oracle.json");
-const markcore = new Interface(markcoreArtifact.abi);
+const oracleArtifact = artifact("Oracle.sol/Oracle.json");
+const oracle = new Interface(oracleArtifact.abi);
 const coder = AbiCoder.defaultAbiCoder();
 const REPORT_TUPLE = "tuple(bytes32 market,uint64 mark,uint64 oracle,uint64 mid,uint64 impactBid,uint64 impactAsk,int64 funding,uint64 ts)";
 
@@ -157,8 +157,8 @@ const results = {};
 // ---------------------------------------------------------------- 3. a state override
 {
   const at = "0x00000000000000000000000000000000004d4152"; // an address with nothing at it
-  const code = markcoreRuntime({ signer, chainId: CHAIN_ID });
-  const call = async (r) => rpc("eth_call", [{ to: at, data: markcore.encodeFunctionData("check", [asTuple(r), sig, MAX_AGE]) }, "latest", { [at]: { code } }]);
+  const code = oracleRuntime({ signer, chainId: CHAIN_ID });
+  const call = async (r) => rpc("eth_call", [{ to: at, data: oracle.encodeFunctionData("check", [asTuple(r), sig, MAX_AGE]) }, "latest", { [at]: { code } }]);
   const out = { name: "override (eth_call to an empty address, state override = Oracle runtime code, check())", works: false };
   const empty = await rpc("eth_getCode", [at, "latest"]);
   const good = await call(report);
@@ -167,12 +167,12 @@ const results = {};
   else if (empty.result !== "0x") out.detail = "the address used for the override is not empty on this chain";
   else {
     try {
-      const mark = markcore.decodeFunctionResult("check", good.result)[0];
+      const mark = oracle.decodeFunctionResult("check", good.result)[0];
       const bad = await call(tampered);
       out.rawTampered = bad.raw;
       // A node that ignores the override answers "0x" (a call to an empty address), which does not decode: caught below.
       let refused = false;
-      if (bad.error) refused = /revert/i.test(bad.error) || bad.raw.includes(markcore.getError("BadSignature").selector.slice(2));
+      if (bad.error) refused = /revert/i.test(bad.error) || bad.raw.includes(oracle.getError("BadSignature").selector.slice(2));
       out.decoded = { mark: mark.toString() };
       out.checks = { "check() returned the signed mark": mark === BigInt(report.mark), "tampered report reverts": refused };
       out.works = Object.values(out.checks).every(Boolean);

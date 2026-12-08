@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { AbiCoder, Interface, Wallet, getAddress } from "ethers";
-import { MARKCORE_ABI, PROBE_ARGS, PROBE_RESULT } from "../lib/abi.mjs";
+import { ORACLE_ABI, PROBE_ARGS, PROBE_RESULT } from "../lib/abi.mjs";
 import { FEATURED, MAX_BATCH } from "../lib/app.mjs";
 import { ROUTES } from "../lib/routes.mjs";
 import { asTuple, digest, marketId, recoverSigner, signerAddress } from "../lib/report.mjs";
 import { KEY, MAIN, world } from "./helpers.mjs";
 
 const ME = signerAddress(KEY);
-const I = new Interface(MARKCORE_ABI);
+const I = new Interface(ORACLE_ABI);
 const coder = AbiCoder.defaultAbiCoder();
 
 test("health says the feed is live, who signs, and that the contract is not deployed", async () => {

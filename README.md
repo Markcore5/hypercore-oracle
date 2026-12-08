@@ -2,9 +2,9 @@
 
 The HyperCore oracle on Elysium.
 
-- Site: https://www.markcore.live
-- API: https://www.markcore.live/api/v1/health
-- Docs: https://www.markcore.live/docs/
+- Site: https://www.oracle-ely.com
+- API: https://www.oracle-ely.com/api/v1/health
+- Docs: https://www.oracle-ely.com/docs/
 - Contract on Elysium (chain 99901): [`0x2068535d1A0F8f6ba312fa2DD991c8D381619973`](https://elysium.kinetiq.xyz/address/0x2068535d1A0F8f6ba312fa2DD991c8D381619973), source verified on the explorer
 
 Oracle reads every perp market HyperCore lists (the main dex and the `xyz` dex: crypto, US equities, indices, commodities, currencies) and signs one report per market. A report carries the mark, oracle and mid prices, the two impact prices and the hourly funding rate, with the time of the read. It is signed as EIP-712 typed data for chain 99901, so a contract on Elysium can check it.
@@ -83,11 +83,11 @@ node scripts/probe-elysium.mjs    the deployless check against Elysium's RPC (re
 
 | Variable | Meaning |
 |---|---|
-| `MARKCORE_SIGNER_KEY` | The key that signs. Without it the API serves prices and signs nothing. |
-| `MARKCORE_ADDRESS` | The contract's address; overrides `lib/chain.mjs`. `none` hides it. |
-| `MARKCORE_CHAIN_ID`, `MARKCORE_RPC` | The chain the reports are for. Default Elysium. |
-| `MARKCORE_DEXES` | Perp dexes to read. Default `main,xyz`. |
-| `MARKCORE_SITE` | The site's public address, for links in the answers. |
+| `ORACLE_SIGNER_KEY` | The key that signs. Without it the API serves prices and signs nothing. |
+| `ORACLE_ADDRESS` | The contract's address; overrides `lib/chain.mjs`. `none` hides it. |
+| `ORACLE_CHAIN_ID`, `ORACLE_RPC` | The chain the reports are for. Default Elysium. |
+| `ORACLE_DEXES` | Perp dexes to read. Default `main,xyz`. |
+| `ORACLE_SITE` | The site's public address, for links in the answers. |
 
 ## Deploying the contract
 

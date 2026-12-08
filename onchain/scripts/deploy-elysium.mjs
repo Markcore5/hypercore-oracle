@@ -17,13 +17,13 @@
 // signing key). This script never needs that key, only its address, which it takes from, in order:
 //   1. SIGNER_ADDRESS in the environment
 //   2. ../data/signer.json  ({ "address": "0x…" }), when that file exists
-//   3. GET <MARKCORE_API>/v1/health, field "signer"  (MARKCORE_API defaults to https://www.markcore.live/api)
+//   3. GET <ORACLE_API>/v1/health, field "signer"  (ORACLE_API defaults to https://www.oracle-ely.com/api)
 // and it shows which one it used.
 //
 // Read from the environment:
 //   DEPLOYER_KEY       the private key of the deploying wallet. Asked (hidden) when absent.
 //   DEPLOYER_ADDRESS   dry run only: the deploying wallet's address, when no key is given.
-//   SIGNER_ADDRESS, MARKCORE_API   see above.
+//   SIGNER_ADDRESS, ORACLE_API   see above.
 //   ELYSIUM_RPC, HYPEREVM_RPC, INBOX_ADDRESS   only to override what ../lib/chain.mjs says.
 // Without a terminal (CI), set DEPLOYER_KEY and pass --yes. Pass --again to deploy although
 // ../lib/chain.mjs already names a deployed Oracle.
@@ -34,7 +34,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { ContractFactory, Contract, Interface, JsonRpcProvider, Transaction, TypedDataEncoder, Wallet, dataLength, getAddress, getCreateAddress, keccak256, formatEther, formatUnits } from "ethers";
 import { ELYSIUM } from "../../lib/chain.mjs";
-import { markcoreBuild, markcoreRuntime } from "./runtime.mjs";
+import { oracleBuild, oracleRuntime } from "./runtime.mjs";
 import { canPatch, chainLines, patchChainText } from "./chainfile.mjs";
 
 const dry = process.argv.includes("--dry");
@@ -113,7 +113,7 @@ console.log("Use a FRESH wallet to deploy: one created for this deployment and u
 console.log("Its address stays public forever as the creator of the contract.");
 console.log("");
 
-if (ELYSIUM.markcore && !again) stop(`../lib/chain.mjs already names a deployed Oracle: ${ELYSIUM.markcore}. Pass --again to deploy another one. Nothing was sent.`);
+if (ELYSIUM.oracle && !again) stop(`../lib/chain.mjs already names a deployed Oracle: ${ELYSIUM.oracle}. Pass --again to deploy another one. Nothing was sent.`);
 
 // ---------------------------------------------------------------- the signer's address (never its key)
 async function findSigner() {
@@ -129,7 +129,7 @@ async function findSigner() {
     if (!parsed?.address) stop('../data/signer.json has no "address". Nothing was sent.');
     return { value: parsed.address, from: "../data/signer.json" };
   }
-  const api = (process.env.MARKCORE_API ?? "https://www.markcore.live/api").replace(/\/+$/, "");
+  const api = (process.env.ORACLE_API ?? "https://www.oracle-ely.com/api").replace(/\/+$/, "");
   const url = api + "/v1/health";
   let body;
   try {
@@ -170,7 +170,7 @@ key = null;
 
 let build;
 try {
-  build = markcoreBuild();
+  build = oracleBuild();
 } catch (e) {
   stop("The contract is not compiled yet: run `npm run compile` first (" + e.message + "). Nothing was sent.");
 }
@@ -209,7 +209,7 @@ const contractAddress = getCreateAddress({ from, nonce });
 if ((await elysium.getCode(contractAddress)) !== "0x") stop(`There is already code at ${contractAddress}. Nothing was sent.`);
 
 // What Elysium would store for this creation, compared with the code compiled here with this signer filled in.
-const expectedCode = markcoreRuntime({ signer: reportSigner, chainId: CHAIN_ID });
+const expectedCode = oracleRuntime({ signer: reportSigner, chainId: CHAIN_ID });
 let codeCheck;
 try {
   const would = await elysium.call({ from, data });
@@ -276,7 +276,7 @@ console.log("       at today's base fee (" + gwei(baseFee) + ") the estimate cos
 console.log("       tx hash       :", hash ?? "known once it is signed with the real key");
 console.log("");
 console.log("contract address  :", contractAddress, wallet ? "" : "  (if this wallet's nonce is still " + nonce + " when it deploys)");
-console.log("afterwards        : deployment.json is written, and ../lib/chain.mjs " + (patchable ? "gets the address in place of its two `null` lines" : "CANNOT be patched (its `markcore: null,` and `creation: null,` lines were not found): the lines to put there will be printed"));
+console.log("afterwards        : deployment.json is written, and ../lib/chain.mjs " + (patchable ? "gets the address in place of its two `null` lines" : "CANNOT be patched (its `oracle: null,` and `creation: null,` lines were not found): the lines to put there will be printed"));
 console.log("");
 
 const short = [];
@@ -339,10 +339,10 @@ for (let i = 0; i < 60; i++) {
       patched = null;
     }
     if (patched) {
-      console.log("written to ../lib/chain.mjs (markcore and creation)");
+      console.log("written to ../lib/chain.mjs (oracle and creation)");
     } else {
       const lines = chainLines(deployment);
-      console.log("../lib/chain.mjs was NOT changed: its `markcore: null,` and `creation: null,` lines were not found. Put these two lines there by hand:");
+      console.log("../lib/chain.mjs was NOT changed: its `oracle: null,` and `creation: null,` lines were not found. Put these two lines there by hand:");
       console.log(lines.address);
       console.log(lines.creation);
     }

@@ -120,7 +120,7 @@ verifyTypedData(domain, types, report, sig) === signer; // true</code></pre>
 
 function liquidate(address who, IOracle.Report calldata r, bytes calldata sig) external {
   require(r.market == keccak256("HYPE"), "wrong market");
-  uint64 mark = MARKCORE.check(r, sig, 30); // reverts if forged, or older than 30 s
+  uint64 mark = ORACLE.check(r, sig, 30); // reverts if forged, or older than 30 s
   // …
 }</code></pre>
 <p><code>check</code> accepts a report for any market: compare <code>r.market</code> with the one you expect. <code>GET /v1/calldata?market=HYPE&amp;fn=check&amp;maxAge=30</code> returns the encoded call.</p>

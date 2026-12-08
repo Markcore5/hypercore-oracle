@@ -1,7 +1,7 @@
 // Calls the app in process against the real HyperCore and the real Elysium RPC, with a throwaway key.   node scripts/try-app.mjs
 import { Wallet } from "ethers";
 import { appFromEnv } from "../lib/config.mjs";
-const app = appFromEnv({ MARKCORE_SIGNER_KEY: Wallet.createRandom().privateKey });
+const app = appFromEnv({ ORACLE_SIGNER_KEY: Wallet.createRandom().privateKey });
 const get = async (path, query = {}) => {
   const t = Date.now();
   const r = await app.handle({ method: "GET", path, query, ip: "1.1.1.1" });

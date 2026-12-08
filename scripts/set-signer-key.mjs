@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { Wallet } from "ethers";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const project = join(root, "..", "online", "markcore");
+const project = join(root, "..", "online", "oracle");
 const keyFile = join(root, "data", "signer-key.json");
 const pubFile = join(root, "data", "signer.json");
 const target = process.argv[2] ?? "production";
@@ -36,9 +36,9 @@ if (!existsSync(join(project, ".vercel"))) {
   console.error("The folder online/markcore is not linked to a hosted project yet. Link it, then run this again with --again.");
   process.exit(1);
 }
-const r = spawnSync("npx", ["vercel", "env", "add", "MARKCORE_SIGNER_KEY", target, "--force"], { cwd: project, input: wallet.privateKey, encoding: "utf8", shell: true });
+const r = spawnSync("npx", ["vercel", "env", "add", "ORACLE_SIGNER_KEY", target, "--force"], { cwd: project, input: wallet.privateKey, encoding: "utf8", shell: true });
 if (r.status !== 0) {
   console.error("The environment variable was not set:\n" + (r.stderr || r.stdout));
   process.exit(1);
 }
-console.log("Signer " + wallet.address + " · MARKCORE_SIGNER_KEY is set for " + target + ". Deploy again for it to take effect.");
+console.log("Signer " + wallet.address + " · ORACLE_SIGNER_KEY is set for " + target + ". Deploy again for it to take effect.");

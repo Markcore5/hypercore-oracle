@@ -1,10 +1,10 @@
 // Puts the live API under a short burst and feeds it odd input, to see that it stays correct.
-//   node scripts/stress-live.mjs [https://www.markcore.live]
+//   node scripts/stress-live.mjs [https://www.oracle-ely.com]
 // About 190 requests in under a minute, read-only. Every report that comes back has its signature checked here.
 import { verifyTypedData } from "ethers";
 import { TYPES, domain } from "../lib/report.mjs";
 
-const site = (process.argv[2] ?? process.env.MARKCORE_URL ?? "https://www.markcore.live").replace(/\/$/, "");
+const site = (process.argv[2] ?? process.env.ORACLE_URL ?? "https://www.oracle-ely.com").replace(/\/$/, "");
 const api = site + "/api";
 let failed = 0;
 const say = (ok, name, note) => {

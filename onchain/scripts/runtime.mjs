@@ -12,7 +12,7 @@ const FILE = "contracts/Oracle.sol";
 const NAME = "Oracle";
 
 /** The compiler's output for Oracle, from this folder's last `hardhat compile`. */
-export function markcoreBuild() {
+export function oracleBuild() {
   const dir = new URL("../artifacts/build-info/", import.meta.url);
   if (!existsSync(dir)) throw new Error("not compiled yet: run `npm run compile` first");
   for (const f of readdirSync(dir)) {
@@ -33,8 +33,8 @@ function immutableIds(node, found = {}) {
 }
 
 /** "0x…": the runtime code of a Oracle constructed with `signer` on chain `chainId`. */
-export function markcoreRuntime({ signer, chainId }) {
-  const { out, ast } = markcoreBuild();
+export function oracleRuntime({ signer, chainId }) {
+  const { out, ast } = oracleBuild();
   const ids = immutableIds(ast);
   const values = {
     signer: zeroPadValue(getAddress(signer), 32),

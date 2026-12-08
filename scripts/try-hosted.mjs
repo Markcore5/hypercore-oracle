@@ -4,12 +4,12 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Wallet } from "ethers";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-process.env.MARKCORE_SIGNER_KEY = Wallet.createRandom().privateKey;
+process.env.ORACLE_SIGNER_KEY = Wallet.createRandom().privateKey;
 const { default: handler } = await import(pathToFileURL(join(root, "oracle/api/index.mjs")).href);
 async function call(url, method = "GET", body) {
   const out = { headers: {} };
   const res = { setHeader: (k, v) => (out.headers[k] = v), status: (s) => ((out.status = s), res), send: (b) => (out.body = b) };
-  await handler({ url, method, headers: { host: "markcore.example", "x-forwarded-for": "1.2.3.4" }, body }, res);
+  await handler({ url, method, headers: { host: "oracle.example", "x-forwarded-for": "1.2.3.4" }, body }, res);
   return out;
 }
 const h = await call("/api/index?path=v1/health");

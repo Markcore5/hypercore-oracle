@@ -4,8 +4,8 @@ import { appFromEnv } from "../lib/config.mjs";
 let app;
 
 export default async function handler(req, res) {
-  // The site's own address, for the links in the answers: MARKCORE_SITE, otherwise the public domain.
-  app ??= appFromEnv({ ...process.env, MARKCORE_SITE: process.env.MARKCORE_SITE ?? "https://www.markcore.live" });
+  // The site's own address, for the links in the answers: ORACLE_SITE, otherwise the public domain.
+  app ??= appFromEnv({ ...process.env, ORACLE_SITE: process.env.ORACLE_SITE ?? "https://www.oracle-ely.com" });
   const url = new URL(req.url, "http://x");
   const query = Object.fromEntries(url.searchParams);
   // The rewrite passes the original path in ?path=; a direct call carries it in the URL.

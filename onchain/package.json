@@ -1,5 +1,5 @@
 {
-  "name": "markcore-onchain",
+  "name": "hypercore-oracle-onchain",
   "version": "0.1.0",
   "private": true,
   "description": "Oracle: the contract that checks signed HyperCore price reports on Elysium.",
